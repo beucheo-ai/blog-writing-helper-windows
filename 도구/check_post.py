@@ -8,6 +8,12 @@ import re
 import sys
 from pathlib import Path
 
+# Windows에서 .bat 없이 바로 실행하면 출력이 cp949가 되어 ✅, — 같은 글자에서 멈춘다.
+# 인코딩은 그대로 두고, 표현 못 하는 글자만 ?로 바꿔 끝까지 실행되게 한다.
+for _s in (sys.stdout, sys.stderr):
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(errors="replace")
+
 ROOT = Path(__file__).resolve().parent.parent
 
 

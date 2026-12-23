@@ -501,6 +501,20 @@ def quick_screen(keywords, env, with_strength=False):
     print(f"✅ 저장: {path}")
 
 
+def check_env():
+    """키 이름별로 채워졌는지만 출력한다. 값은 절대 출력하지 않는다."""
+    if not (ROOT / ".env").exists():
+        print("[X] .env 파일이 없습니다. README의 'API 키 준비'를 따라 만들어 주세요.")
+        return
+    env = load_env()
+    filled = lambda k: bool(env.get(k)) and "여기에" not in env.get(k, "")
+    hub = filled("NCP_HUB_CLIENT_ID") and filled("NCP_HUB_CLIENT_SECRET")
+    old = filled("NAVER_CLIENT_ID") and filled("NAVER_CLIENT_SECRET")
+    ad = all(filled(k) for k in ("SEARCHAD_CUSTOMER_ID", "SEARCHAD_ACCESS_LICENSE", "SEARCHAD_SECRET_KEY"))
+    print("[OK] 블로그 검색 키(필수): 채워짐" if (hub or old) else "[X] 블로그 검색 키(필수): 비어 있음 (NCP_HUB_CLIENT_ID / NCP_HUB_CLIENT_SECRET)")
+    print("[OK] 검색광고 키(선택): 채워짐" if ad else "[-] 검색광고 키(선택): 비어 있음 (월검색수는 비게 돼요)")
+
+
 def main():
     ap = argparse.ArgumentParser(description="네이버 블로그 키워드·상위노출 분석")
     ap.add_argument("keywords", nargs="*", help="분석할 키워드")
@@ -508,7 +522,12 @@ def main():
     ap.add_argument("--strength", action="store_true", help="--quick과 함께: 상위 10개 글의 체급(소규모 블로그·최근 글 비율) 판정 추가")
     ap.add_argument("--demo", action="store_true", help="API 없이 예시 데이터로 실행")
     ap.add_argument("--quick", action="store_true", help="검색수·발행량·경쟁도만 빠르게 비교 (본문 분석 생략)")
+    ap.add_argument("--check-env", action="store_true", help=".env에 키가 채워져 있는지 확인 (키 값은 출력하지 않음)")
     args = ap.parse_args()
+
+    if args.check_env:
+        check_env()
+        return
 
     if args.demo:
         keyword, volume, total, posts = demo_data()
